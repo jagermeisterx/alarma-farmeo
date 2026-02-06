@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alarma Pro 30 Min</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #121212;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .card {
+            background: #1e1e1e;
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            text-align: center;
+            border: 1px solid #333;
+        }
+        .timer {
+            font-size: 4rem;
+            font-family: monospace;
+            margin: 20px 0;
+            color: #00ff88;
+        }
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        button {
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+        .btn-main { background-color: #00ff88; color: #121212; font-size: 1.1rem; }
+        .btn-main:hover { background-color: #00cc6e; }
+        .btn-test { background-color: #333; color: #ddd; }
+        .btn-test:hover { background-color: #444; }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+        .status { color: #888; margin-top: 15px; font-size: 0.85rem; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2 style="margin:0">Ciclo de 30 Min</h2>
+    <div class="timer" id="display">30:00</div>
+    
+    <div class="controls">
+        <button id="startBtn" class="btn-main">INICIAR CICLO</button>
+        <button id="testBtn" class="btn-test">PROBAR SONIDO 🔊</button>
+    </div>
+
+    <p class="status" id="statusMsg">Listo para comenzar</p>
+</div>
+
+<audio id="alarmSound" src="alarma.mp3" preload="auto"></audio>
+
+<script>
+    let timeLeft = 30 * 60;
+    let timerInterval;
+    const display = document.getElementById('display');
+    const startBtn = document.getElementById('startBtn');
+    const testBtn = document.getElementById('testBtn');
+    const statusMsg = document.getElementById('statusMsg');
+    const audio = document.getElementById('alarmSound');
+
+    function updateDisplay(seconds) {
+        const mins = Math.floor(seconds / 60);
+        const secs = seconds % 60;
+        display.textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    // Función de prueba de sonido
+    testBtn.onclick = () => {
+        statusMsg.textContent = "Probando audio...";
+        audio.currentTime = 0;
+        audio.play().catch(error => {
+            statusMsg.textContent = "Error: Carga el MP3 primero";
+            console.error(error);
+        });
+        
+        setTimeout(() => {
+            if (!timerInterval) statusMsg.textContent = "Prueba terminada";
+        }, 3000);
+    };
+
+    function startTimer() {
+        startBtn.disabled = true;
+        statusMsg.textContent = "En ejecución (suena cada 30m)";
+        
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            updateDisplay(timeLeft);
+
+            if (timeLeft <= 0) {
+                audio.play();
+                timeLeft = 30 * 60; // Reset automático
+            }
+        }, 1000);
+    }
+
+    startBtn.onclick = startTimer;
+</script>
+
+</body>
+</html>
